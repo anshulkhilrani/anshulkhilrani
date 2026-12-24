@@ -21,10 +21,16 @@ jobs:
         uses: actions/checkout@v7
 
       # Default GITHUB_TOKEN is enough for public stats.
-      # Optional: add a PAT as the GH_STATS_TOKEN repository secret
-      # (classic: repo + read:user, or a fine-grained token with
-      # Contents and Metadata read on the repos you want counted)
-      # if private-repo contributions should be included.
+      # Optional: store a classic PAT as the GH_STATS_TOKEN repository secret
+      # with only read:user and repo. Both actions then include private-repo
+      # commits, stars, languages, and contribution counts automatically.
+      # count_private is not a supported option in github-readme-stats-action@v2;
+      # private data is gated by the token, not by a card flag.
+      # top-langs needs no extra option: a PAT is enough, and the SVG only
+      # contains language names and percentages, never repository names.
+      # Fine-grained tokens are not a reliable equivalent here: GitHub Stats
+      # Extended documents that they limit commit counts to public repositories.
+      # GitHub masks secret values in logs. Do not echo the token.
       - name: Generate GitHub stats card
         uses: stats-organization/github-readme-stats-action@v2
         with:
@@ -43,6 +49,8 @@ jobs:
           token: ${{ secrets.GH_STATS_TOKEN || github.token }}
           fail_on_error: true
 
+      # For private contribution counts, also enable private contributions on
+      # the GitHub profile graph. The streak SVG only shows aggregate totals.
       - name: Generate streak stats card
         uses: DenverCoder1/github-readme-streak-stats@v1
         with:
